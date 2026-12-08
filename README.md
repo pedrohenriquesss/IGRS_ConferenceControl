@@ -1,4 +1,4 @@
-# ConferenceControl 2.0
+# ConferenceControl 2.0 - Grupo 3
 
 Trabalho prático da unidade curricular de **Inteligência e Gestão de Redes e Serviços (IGRS)** - 2026/2027.
 

@@ -196,7 +196,3 @@ Deverá incluir:
 | Elemento 4 | Monitorização, gNMI, YANG e documentação |
 
 Todos os elementos participam na integração, validação e preparação da entrega final.
-
-## 10. Estado do projeto
-
-O estado de desenvolvimento, as tarefas concluídas e as funcionalidades em curso são acompanhados através do Trello e das Issues do GitHub.

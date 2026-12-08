@@ -1,6 +1,6 @@
 # ConferenceControl 2.0
 
-Trabalho prático da unidade curricular de **Inteligência e Gestão de Redes e Serviços (IGRS)** — 2026/2027.
+Trabalho prático da unidade curricular de **Inteligência e Gestão de Redes e Serviços (IGRS)** - 2026/2027.
 
 ## 1. Descrição do projeto
 

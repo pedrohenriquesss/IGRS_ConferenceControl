@@ -1,7 +1,3 @@
-# Diagramas do projeto ConferenceControl
-
-Esta pasta contém os diagramas elaborados durante a análise
-e especificação dos requisitos do sistema.
 
 # Diagramas do Projeto — ConferenceControl 2.0
 

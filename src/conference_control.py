@@ -146,7 +146,9 @@ class kamailio:
         if method in ("ACK", "BYE", "CANCEL"):
 
             if method == "BYE":
-                self._leave_team_room(from_uri)
+                if not self._leave_team_room(from_uri):
+                    KSR.sl.send_reply(403, "Leader Must Be Last To Leave")
+                    return 1
 
             if KSR.rr.loose_route() != 1:
                 KSR.registrar.lookup("location")
@@ -302,28 +304,22 @@ class kamailio:
         with room_lock:
             team = rooms["team"]
 
-            if from_uri not in team["participants"]:
-                KSR.sl.send_reply(404, "User Not In Team Room")
-                return 1
+        if from_uri not in team["participants"]:
+            return True
 
-            if self._is_leader(from_uri):
-                if len(team["participants"]) > 1:
-                    KSR.sl.send_reply(
-                        403,
-                        "Leader Must Be Last To Leave"
-                    )
-                    return 1
+        if self._is_leader(from_uri):
+            if len(team["participants"]) > 1:
+                return False
 
-                team["open"] = False
-                team["leader"] = None
-                team["participants"].clear()
-                team["pending"].clear()
+            team["open"] = False
+            team["leader"] = None
+            team["participants"].clear()
+            team["pending"].clear()
 
-                KSR.info("Sala de equipa encerrada pelo líder\n")
-                KSR.sl.send_reply(200, "Team Room Closed")
-                return 1
+            KSR.info("Sala de equipa encerrada pelo líder\n")
+            return True
 
-            team["participants"].remove(from_uri)
+        team["participants"].remove(from_uri)
 
         KSR.info(f"Utilizador saiu da sala de equipa: {from_uri}\n")
-        KSR.sl.send_reply(200, "Left Team Room")
+        return True

@@ -83,14 +83,12 @@ A organização prevista do projeto é:
     │   └── Configuração do ambiente e serviços
     ├── src/
     │   └── Código-fonte Python/KEMI
-    ├── database/
-    │   └── Esquemas e ficheiros relacionados com armazenamento
     ├── tests/
     │   └── Testes e evidências
     ├── docs/
     │   └── Documentação, diagramas, GRL e modelos YANG
     ├── README.md
-    └── .gitignore
+    └── .gitattributes
 
 A estrutura deve ser ajustada à organização efetiva dos ficheiros do projeto.
 

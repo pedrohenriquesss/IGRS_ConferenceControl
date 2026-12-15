@@ -2,6 +2,8 @@ import os
 import KSR as KSR
 import time
 import threading
+from itertools import count
+import re
 
 ALLOWED_USER_DOMAIN = os.getenv("SIP_DOMAIN", "acme.operador")
 CONFERENCE_DOMAIN = "acme.operator"
@@ -39,11 +41,32 @@ class kamailio:
         return 0
 
     def _is_deregister(self):
-        expires_hdr = str(KSR.hdr.get("Expires") or "").strip()
-        if expires_hdr == "0":
-            return True
-        contact_hdr = str(KSR.hdr.get("Contact") or "").lower()
-        return "expires=0" in contact_hdr
+        default_expiry = str(KSR.hdr.get("Expires") or "").strip()
+        contact_headers = []
+        for index in count():
+            contact = KSR.hdr.get_idx("Contact", index)
+            if contact is None:
+                break
+            contact_headers.append(contact.strip())
+        if not contact_headers:
+            return False
+
+        # Ignore delimiters inside quoted values and bracketed contact URIs.
+        contact_hdr = ",".join(contact_headers)
+        contact_values = re.sub(r'"(?:\\.|[^"\\])*"|<[^<>]*>', "x", contact_hdr)
+        contacts = contact_values.split(",")
+        if any(not contact.strip() for contact in contacts):
+            return False
+        if any(contact.strip().startswith("*") for contact in contacts):
+            return contact_values == "*" and default_expiry == "0"
+
+        # Mixed updates go through save() without the deregistration-only check.
+        for contact in contacts:
+            expires = re.search(r";\s*expires\s*=\s*([^;\s]+)\s*(?=;|$)", contact, re.IGNORECASE)
+            expiry = expires.group(1) if expires else default_expiry
+            if re.fullmatch(r"0+", expiry) is None:
+                return False
+        return True
 
     def ksr_request_route(self, msg):
         method = msg.Method
@@ -304,4 +327,3 @@ class kamailio:
 
         KSR.info(f"Utilizador saiu da sala de equipa: {from_uri}\n")
         KSR.sl.send_reply(200, "Left Team Room")
-        return 1

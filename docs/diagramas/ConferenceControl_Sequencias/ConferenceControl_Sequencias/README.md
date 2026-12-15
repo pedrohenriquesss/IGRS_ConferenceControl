@@ -1,6 +1,6 @@
 # Sequências SIP — ConferenceControl
 
-ExtraiR o ZIP e abre o ficheiro `ConferenceControl_Sequencias_SIP_v4.jucmscenarios` no Eclipse.
+Extrair o ZIP e abre o ficheiro `ConferenceControl_Sequencias_SIP_v4.jucmscenarios` no Eclipse.
 
 Para veres as chavetas das transações e dos diálogos, instala a versão do **jUCMNav** (`10.0.8.20261214SIP2`).
 

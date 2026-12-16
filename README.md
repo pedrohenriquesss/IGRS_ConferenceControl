@@ -244,9 +244,9 @@ Com o servidor gNMI ativo (`python src/gnmi_server.py --port 57400`), consultar 
 
 ## 9. Equipa
 
-| Elemento | Nome | Número |
-|---|---|---|
-| Elemento 1 | Pedro Henriques | 122651 |
-| Elemento 2 | Eduardo Sousa | 122606 |
-| Elemento 3 | Eduardo Real | 122608 |
-| Elemento 4 | André Apostol | 122629 |
+| Nome | Número |
+|---|---|
+| Pedro Henriques | 122651 |
+| Eduardo Sousa | 122606 |
+| Eduardo Real | 122608 |
+| André Apostol | 122629 |

@@ -1,0 +1,149 @@
+module conference-control {
+  yang-version 1.1;
+  namespace "urn:iscte:igrs:conference-control";
+  prefix cc;
+
+  organization
+    "ISCTE-IUL - Inteligência e Gestão de Redes e Serviços (Grupo 3)";
+  contact
+    "ConferenceControl 2.0 - SIP & gNMI Monitoring";
+  description
+    "Modelo de dados YANG para monitorização de KPIs e estado operacional
+     do serviço suplementar ConferenceControl 2.0.";
+
+  revision 2026-12-15 {
+    description
+      "Versão final para validação gNMI e entrega IGRS 2026/2027.";
+  }
+
+  typedef iso-timestamp {
+    type string {
+      pattern '\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})';
+    }
+    description
+      "Data e hora no formato ISO-8601 / RFC 3339.";
+  }
+
+  container conference-control {
+    config false;
+
+    description
+      "Informação operacional do serviço ConferenceControl 2.0.";
+
+    container metrics {
+      description
+        "Indicadores de desempenho do serviço.";
+
+      container persistent {
+        description
+          "Métricas acumuladas e armazenadas em disco.";
+
+        leaf completed-conferences {
+          type uint64;
+          description
+            "Número total acumulado de conferências concluídas
+             com sucesso.";
+        }
+
+        leaf failed-conference-attempts {
+          type uint64;
+          description
+            "Número total acumulado de tentativas de conferência
+             falhadas devido a problemas técnicos do servidor
+             ou da rede.";
+        }
+
+        leaf last-updated {
+          type iso-timestamp;
+          description
+            "Data e hora da última atualização das métricas
+             persistentes.";
+        }
+      }
+
+      container non-persistent {
+        description
+          "Métricas mantidas apenas em memória e reiniciadas
+           quando o serviço arranca.";
+
+        leaf completed-conferences {
+          type uint64;
+          description
+            "Número de conferências concluídas desde o último
+             arranque do serviço.";
+        }
+
+        leaf failed-conference-attempts {
+          type uint64;
+          description
+            "Número de tentativas de conferência falhadas
+             desde o último arranque do serviço.";
+        }
+
+        leaf uptime-seconds {
+          type uint64;
+          description
+            "Tempo decorrido em segundos desde o arranque
+             do módulo de métricas.";
+        }
+      }
+    }
+
+    container rooms {
+      description
+        "Estado operacional atual das salas SIP.";
+
+      container common {
+        description
+          "Estado da sala comum.";
+
+        leaf uri {
+          type string;
+          description
+            "URI SIP da sala comum.";
+        }
+
+        leaf open {
+          type boolean;
+          description
+            "Indica se a sala comum está disponível.";
+        }
+
+        leaf participant-count {
+          type uint32;
+          description
+            "Número atual de participantes na sala comum.";
+        }
+      }
+
+      container team {
+        description
+          "Estado da sala de equipa.";
+
+        leaf uri {
+          type string;
+          description
+            "URI SIP da sala de equipa.";
+        }
+
+        leaf open {
+          type boolean;
+          description
+            "Indica se a sala de equipa está aberta.";
+        }
+
+        leaf participant-count {
+          type uint32;
+          description
+            "Número atual de participantes na sala de equipa.";
+        }
+
+        leaf pending-requests {
+          type uint32;
+          description
+            "Número de pedidos de entrada ainda pendentes.";
+        }
+      }
+    }
+  }
+}

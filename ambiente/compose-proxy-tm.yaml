@@ -1,0 +1,59 @@
+services:
+  kamailio_a:
+    image: ghcr.io/kamailio/kamailio:6.0.3-focal
+    container_name: kamailio_a
+    networks:
+      sipnet:
+        aliases:
+          - acme.operador
+          - acme.operator
+    hostname: acme.operador
+    environment:
+      - SIP_DOMAIN=acme.operador
+      - WITH_DB=no
+    volumes:
+      - ./scripts/app.cfg:/etc/kamailio/kamailio.cfg:ro
+      - ../src/conference_control.py:/etc/kamailio/app.py:ro
+    restart: unless-stopped
+
+  terminal_alice:
+    image: twinkle:igrs_2026
+    container_name: terminal_alice
+    hostname: sipnet.alice
+    command: sh /root/start.sh
+    volumes:
+      - twinkle-alice:/root/.twinkle
+      - ./config/Alice.cfg:/tmp/twinkle/Alice.cfg:ro
+      - ./config/twinkle_alice.sys:/tmp/twinkle/twinkle.sys:ro
+      - ./scripts_aux/.asoundrc:/root/.asoundrc:ro
+      - ./scripts_aux/start.sh:/root/start.sh:ro
+    environment:
+      - DISPLAY=host.docker.internal:0
+    networks:
+      - sipnet
+    restart: unless-stopped
+
+  terminal_bob:
+    image: twinkle:igrs_2026
+    container_name: terminal_bob
+    hostname: sipnet.bob
+    command: sh /root/start.sh
+    volumes:
+      - twinkle-bob:/root/.twinkle
+      - ./config/Bob.cfg:/tmp/twinkle/Bob.cfg:ro
+      - ./config/twinkle_bob.sys:/tmp/twinkle/twinkle.sys:ro
+      - ./scripts_aux/.asoundrc:/root/.asoundrc:ro
+      - ./scripts_aux/start.sh:/root/start.sh:ro
+    environment:
+      - DISPLAY=host.docker.internal:0
+    networks:
+      - sipnet
+    restart: unless-stopped
+
+networks:
+  sipnet:
+    driver: bridge
+
+volumes:
+  twinkle-alice:
+  twinkle-bob:

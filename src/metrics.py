@@ -11,6 +11,7 @@ from storage import NonPersistentStorage, PersistentStorage
 KAMAILIO_STATE_FILE = os.getenv("KAMAILIO_STATE_FILE", "/tmp/conference_control_rooms.json")
 PERSISTENT_METRICS_FILE = os.getenv("PERSISTENT_METRICS_FILE", "data/metrics.json")
 
+
 class MetricsManager:
     """
     Coordena os KPIs do serviço ConferenceControl 2.0:
@@ -53,12 +54,12 @@ class MetricsManager:
         calcula novos incrementos desde a última leitura e propaga para memória e disco.
         """
         room_summary = {
-            "common": {"uri": "sip:common@acme.operator", "open": True, "participant_count": 0},
+            "common": {"uri": "sip:common@acme.operator", "open": True, "participant-count": 0},
             "team": {
                 "uri": "sip:team@acme.operator",
                 "open": False,
-                "participant_count": 0,
-                "pending_requests": 0,
+                "participant-count": 0,
+                "pending-requests": 0,
             },
         }
 
@@ -74,10 +75,10 @@ class MetricsManager:
         common = raw.get("common", {})
         team = raw.get("team", {})
         room_summary["common"]["open"] = bool(common.get("open", True))
-        room_summary["common"]["participant_count"] = len(common.get("participants", []))
+        room_summary["common"]["participant-count"] = len(common.get("participants", []))
         room_summary["team"]["open"] = bool(team.get("open", False))
-        room_summary["team"]["participant_count"] = len(team.get("participants", []))
-        room_summary["team"]["pending_requests"] = len(team.get("pending", {}))
+        room_summary["team"]["participant-count"] = len(team.get("participants", []))
+        room_summary["team"]["pending-requests"] = len(team.get("pending", {}))
 
         k_metrics = raw.get("metrics", {})
         cur_completed = int(k_metrics.get("completed_conferences", 0))
@@ -88,10 +89,6 @@ class MetricsManager:
                 self._last_kamailio_counters["completed_conferences"] = cur_completed
                 self._last_kamailio_counters["failed_conference_attempts"] = cur_failed
                 self._baseline_initialized = True
-                if cur_completed > 0:
-                    self.record_completed_conference(cur_completed)
-                if cur_failed > 0:
-                    self.record_failed_attempt(cur_failed)
                 return room_summary
 
             if cur_completed < self._last_kamailio_counters["completed_conferences"]:

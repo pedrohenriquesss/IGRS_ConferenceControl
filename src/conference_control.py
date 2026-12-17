@@ -44,9 +44,11 @@ _memory_rooms = {
 
 room_lock = threading.Lock()
 
+
 def mod_init():
     KSR.info("===== ConferenceControl 2.0: mod_init\n")
     return kamailio()
+
 
 class kamailio:
     def __init__(self):
@@ -348,6 +350,9 @@ class kamailio:
         # 6. Mensagens SIP de controlo (MESSAGE e INFO para decisão do líder)
         if method in ("MESSAGE", "INFO"):
             body = str(KSR.pv.get("$rb") or "").strip()
+            dtmf_match = re.search(r"signal\s*=\s*([#*])", body, re.IGNORECASE)
+            if dtmf_match:
+                body = dtmf_match.group(1)
 
             if self._is_leader(from_uri) and (to_uri == TEAM_ROOM or ruri == TEAM_ROOM or body in ("#", "*")):
                 return self._handle_team_decision(from_uri, body)
@@ -404,6 +409,29 @@ class kamailio:
     # ------------------------------------------------------------------
     # Lógica das Salas
     # ------------------------------------------------------------------
+    def _add_reply_contact(self, uri):
+        if hasattr(KSR, "hdr") and hasattr(KSR.hdr, "append_to_reply"):
+            KSR.hdr.append_to_reply(f"Contact: <{uri}>\r\n")
+        else:
+            KSR.warn("KSR.hdr.append_to_reply não disponível neste ambiente\n")
+
+    def _add_reply_sdp(self):
+        if hasattr(KSR, "textops") and hasattr(KSR.textops, "set_reply_body"):
+            media_ip = KSR.pv.get("$Ri") or "172.21.0.2"
+            sdp = (
+                "v=0\r\n"
+                f"o=- 0 0 IN IP4 {media_ip}\r\n"
+                "s=ConferenceControl\r\n"
+                f"c=IN IP4 {media_ip}\r\n"
+                "t=0 0\r\n"
+                "m=audio 40000 RTP/AVP 0\r\n"
+                "a=rtpmap:0 PCMU/8000\r\n"
+                "a=inactive\r\n"
+            )
+            KSR.textops.set_reply_body(sdp, "application/sdp")
+        else:
+            KSR.warn("KSR.textops.set_reply_body não disponível neste ambiente\n")
+
     def _join_common_room(self, from_uri):
         """Adiciona um utilizador à sala comum."""
         def mutate(state):
@@ -415,6 +443,8 @@ class kamailio:
 
         total = self._with_rooms(mutate)
         KSR.info(f"Utilizador {from_uri} entrou na sala comum. Total={total}\n")
+        self._add_reply_contact(COMMON_ROOM)
+        self._add_reply_sdp()
         KSR.sl.send_reply(200, "Joined Common Room")
         return 1
 
@@ -469,10 +499,14 @@ class kamailio:
 
         if status == "OPENED":
             KSR.info("Sala de equipa aberta pelo líder\n")
+            self._add_reply_contact(TEAM_ROOM)
+            self._add_reply_sdp()
             KSR.sl.send_reply(200, "Team Room Opened")
             return 1
 
         if status == "ALREADY_OPEN":
+            self._add_reply_contact(TEAM_ROOM)
+            self._add_reply_sdp()
             KSR.sl.send_reply(200, "Leader Already In Team Room")
             return 1
 
@@ -487,9 +521,10 @@ class kamailio:
         )
 
         KSR.info(f"Pedido de entrada enviado ao líder: {target_user}\n")
+        self._add_reply_contact(TEAM_ROOM)
+        self._add_reply_sdp()
         KSR.sl.send_reply(202, "Access Request Sent To Leader")
         return 1
-
     def _handle_team_decision(self, from_uri, message):
         """Processa a decisão do líder sobre um pedido de entrada."""
         if not self._is_leader(from_uri):

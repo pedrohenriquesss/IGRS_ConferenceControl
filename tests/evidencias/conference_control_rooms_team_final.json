@@ -1,0 +1,1 @@
+{"common": {"open": true, "participants": []}, "team": {"open": false, "leader": null, "participants": [], "pending": {}}, "validated_pins": ["sip:bob@acme.operador", "sip:alice@acme.operador"], "metrics": {"completed_conferences": 3, "failed_conference_attempts": 2}}

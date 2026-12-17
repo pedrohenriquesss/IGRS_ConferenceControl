@@ -48,7 +48,7 @@ class PersistentStorage:
 
     def __init__(self, filepath: str = "data/metrics.json"):
         self.filepath = filepath
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._ensure_file()
 
     def _ensure_file(self) -> None:

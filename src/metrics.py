@@ -1,3 +1,4 @@
+
 """
 IGRS - ConferenceControl 2.0
 Gestão centralizada de KPIs e sincronização com o estado do Kamailio.
@@ -54,7 +55,11 @@ class MetricsManager:
         calcula novos incrementos desde a última leitura e propaga para memória e disco.
         """
         room_summary = {
-            "common": {"uri": "sip:common@acme.operator", "open": True, "participant-count": 0},
+            "common": {
+                "uri": "sip:common@acme.operator",
+                "open": True,
+                "participant-count": 0,
+            },
             "team": {
                 "uri": "sip:team@acme.operator",
                 "open": False,

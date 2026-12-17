@@ -210,12 +210,22 @@ Clonar o repositório e instalar as dependências Python (em Windows PowerShell)
 
 1. **Arrancar o ambiente SIP (Kamailio + Twinkle):**
 
-    docker compose -f ambiente/compose-proxy-tm-rr.yaml up -d
-    docker compose -f ambiente/compose-proxy-tm-rr.yaml logs -f kamailio
+    docker compose -f ambiente/compose-proxy-tm.yaml up -d
+    docker compose -f ambiente/compose-proxy-tm.yaml logs -f kamailio_a
 
-2. **Arrancar o servidor gNMI (noutro terminal PowerShell):**
+2. **Sincronizar o estado do Kamailio e arrancar o servidor gNMI (noutro terminal PowerShell):**
 
+    docker cp kamailio_a:/tmp/conference_control_rooms.json data/conference_control_rooms.json
+    $env:KAMAILIO_STATE_FILE = "data/conference_control_rooms.json"
     python src/gnmi_server.py --port 57400
+
+   Para observar a atualização dos KPIs durante os testes:
+   - Efetuar uma consulta inicial (`--client`) para estabelecer a referência atual das métricas persistentes (`data/metrics.json`).
+   - Realizar a conferência SIP no ambiente Docker.
+   - Repetir o comando `docker cp` para atualizar a cópia local do estado e executar nova consulta gNMI.
+
+> **Nota arquitetural (Focus / RTP):** O Kamailio (Python KEMI) implementa o plano de controlo SIP (registo, validação de domínio/PIN, gestão do estado das salas e decisão `#`/`*`). A mistura de média RTP e o servidor de conferências (*Focus*) encontram-se modelados nos diagramas de sequência e *Connection State View*, prontos para encaminhamento para um servidor de média dedicado.
+
 
 ### 8.6. Execução dos testes
 

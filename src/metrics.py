@@ -94,10 +94,6 @@ class MetricsManager:
                 self._last_kamailio_counters["completed_conferences"] = cur_completed
                 self._last_kamailio_counters["failed_conference_attempts"] = cur_failed
                 self._baseline_initialized = True
-                if cur_completed > 0:
-                    self.record_completed_conference(cur_completed)
-                if cur_failed > 0:
-                    self.record_failed_attempt(cur_failed)
                 return room_summary
 
             if cur_completed < self._last_kamailio_counters["completed_conferences"]:

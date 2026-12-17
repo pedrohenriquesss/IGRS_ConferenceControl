@@ -28,6 +28,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("gnmi_server")
 
+
 def _path_to_elements(gnmi_path: gnmi_pb2.Path) -> list[str]:
     if not gnmi_path or not gnmi_path.elem:
         return []
@@ -100,11 +101,12 @@ class ConferenceControlGNMIServicer(gnmi_pb2_grpc.gNMIServicer):
         encoding = request.encoding or gnmi_pb2.Encoding.JSON_IETF
         now_ns = time.time_ns()
 
+        prefix_elems = _path_to_elements(request.prefix)
         paths = list(request.path) if request.path else [gnmi_pb2.Path(elem=[])]
         notifications = []
 
         for req_path in paths:
-            elements = _path_to_elements(req_path)
+            elements = prefix_elems + _path_to_elements(req_path)
             logger.info("Pedido Get para caminho: /%s", "/".join(elements))
 
             if elements and elements[0] != "conference-control":
@@ -132,11 +134,14 @@ class ConferenceControlGNMIServicer(gnmi_pb2_grpc.gNMIServicer):
         return gnmi_pb2.GetResponse(notification=notifications)
 
     def Subscribe(self, request_iterator, context):
+        active_paths = [gnmi_pb2.Path(elem=[])]
+        active_encoding = gnmi_pb2.Encoding.JSON_IETF
+
         for sub_req in request_iterator:
             if sub_req.HasField("poll"):
                 yield from self._emit_snapshot_updates(
-                    [gnmi_pb2.Path(elem=[])],
-                    gnmi_pb2.Encoding.JSON_IETF,
+                    active_paths,
+                    active_encoding,
                     send_sync=True,
                 )
                 continue
@@ -147,6 +152,8 @@ class ConferenceControlGNMIServicer(gnmi_pb2_grpc.gNMIServicer):
             sub_list = sub_req.subscribe
             encoding = sub_list.encoding or gnmi_pb2.Encoding.JSON_IETF
             paths = [sub.path for sub in sub_list.subscription] or [gnmi_pb2.Path(elem=[])]
+            active_paths = paths
+            active_encoding = encoding
             mode = sub_list.mode
 
             if mode == gnmi_pb2.SubscriptionList.Mode.ONCE:
